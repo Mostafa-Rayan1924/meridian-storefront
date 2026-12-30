@@ -608,8 +608,13 @@ export const orders = {
     const address = db.addresses.find((a) => a._id === addressId);
     if (!address) throw new ApiError(422, 'Choose a delivery address.');
     const { subtotal, discount, shipping, total } = cartTotals(c);
+    // Order numbers read like the seeded ones (ord_1045, ord_1046, …).
+    const highest = db.orders.reduce((max, o) => {
+      const n = Number(o._id.replace('ord_', ''));
+      return Number.isFinite(n) && n > max ? n : max;
+    }, 1000);
     const order: Order = {
-      _id: uid('ord'),
+      _id: `ord_${highest + 1}`,
       user: me._id,
       cartItems: c.cartItems.map((i) => {
         const product = productById(i.product)!;
