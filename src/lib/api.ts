@@ -7,10 +7,11 @@
  * localStorage, so the demo survives a refresh without a backend.
  */
 import type {
-  Address, Brand, Cart, Order, Product, ProductListResult, ProductQuery,
-  Review, Role, SiteHero, User,
+  Address, Brand, Cart, Category, Coupon, Order, Product, ProductListResult, ProductQuery,
+  Review, Role, SiteHero, Subcategory, User,
 } from '@/types';
 import { getDB, resetDB, save } from './db';
+import { slugify } from './format';
 
 export class ApiError extends Error {
   status: number;
@@ -666,6 +667,358 @@ export const site = {
   async hero(): Promise<SiteHero> {
     await wait(80);
     return getDB().site;
+  },
+};
+
+/* ---------------------------------------------------------- admin area */
+
+function requireAdmin(): User & { password: string } {
+  const me = requireUser();
+  if (me.role === 'user') throw new ApiError(403, 'Admin access only.');
+  return me;
+}
+
+export interface AdminOrderRow extends Order {
+  customer: { name: string; email: string };
+}
+
+export const admin = {
+  async orders(status?: 'all' | 'unpaid' | 'shipping' | 'delivered') {
+    await wait(140);
+    requireAdmin();
+    const db = getDB();
+    const rows: AdminOrderRow[] = db.orders
+      .slice()
+      .sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt))
+      .map((o) => {
+        const customer = db.users.find((u) => u._id === o.user);
+        return { ...o, customer: { name: customer?.name ?? 'Deleted user', email: customer?.email ?? '—' } };
+      });
+    const filtered = rows.filter((o) =>
+      status === 'unpaid' ? !o.isPaid : status === 'shipping' ? o.isPaid && !o.isDelivered : status === 'delivered' ? o.isDelivered : true,
+    );
+    return filtered;
+  },
+
+  async order(id: string) {
+    await wait(120);
+    requireAdmin();
+    const db = getDB();
+    const order = db.orders.find((o) => o._id === id);
+    if (!order) throw new ApiError(404, 'Order not found.');
+    const customer = db.users.find((u) => u._id === order.user);
+    return { ...order, customer: { name: customer?.name ?? 'Deleted user', email: customer?.email ?? '—', phone: customer?.phone ?? '' } };
+  },
+
+  async markPaid(id: string) {
+    await wait();
+    requireAdmin();
+    const order = getDB().orders.find((o) => o._id === id);
+    if (!order) throw new ApiError(404, 'Order not found.');
+    order.isPaid = true;
+    order.paidAt = now();
+    save();
+    return order;
+  },
+
+  async markDelivered(id: string) {
+    await wait();
+    requireAdmin();
+    const order = getDB().orders.find((o) => o._id === id);
+    if (!order) throw new ApiError(404, 'Order not found.');
+    if (!order.isPaid) throw new ApiError(409, 'Mark the order paid before it is delivered.');
+    order.isDelivered = true;
+    order.deliveredAt = now();
+    save();
+    return order;
+  },
+
+  async stats() {
+    await wait(120);
+    requireAdmin();
+    const db = getDB();
+    const revenue = db.orders.reduce((s, o) => s + o.totalOrderPrice, 0);
+    return {
+      revenue,
+      orders: db.orders.length,
+      unpaid: db.orders.filter((o) => !o.isPaid).length,
+      shipping: db.orders.filter((o) => o.isPaid && !o.isDelivered).length,
+      delivered: db.orders.filter((o) => o.isDelivered).length,
+      products: db.products.length,
+      categories: db.categories.length,
+      subcategories: db.subcategories.length,
+      brands: db.brands.length,
+      lowStock: db.products.filter((p) => p.quantity <= 8).length,
+      users: db.users.length,
+      reviews: db.reviews.length,
+      coupons: db.coupons.filter((c) => +new Date(c.expire) >= Date.now()).length,
+    };
+  },
+
+  /* products */
+  async createProduct(body: {
+    title: string; description: string; price: number; priceAfterDiscount?: number;
+    quantity: number; category: string; subcategory: string; brand: string; colors: string[]; imageCover: string;
+  }) {
+    await wait();
+    requireAdmin();
+    const db = getDB();
+    if (!body.title.trim()) throw new ApiError(422, 'A product needs a title.');
+    if (!(body.price > 0)) throw new ApiError(422, 'Set a price above zero.');
+    const product: Product = {
+      _id: uid('prd'),
+      title: body.title.trim(),
+      slug: slugify(body.title),
+      description: body.description.trim(),
+      quantity: body.quantity,
+      sold: 0,
+      price: body.price,
+      priceAfterDiscount: body.priceAfterDiscount && body.priceAfterDiscount < body.price ? body.priceAfterDiscount : undefined,
+      colors: body.colors,
+      imageCover: body.imageCover,
+      images: [],
+      category: body.category,
+      subcategory: body.subcategory,
+      brand: body.brand,
+      ratingsAverage: 0,
+      ratingsQuantity: 0,
+      specs: [],
+      createdAt: now(),
+    };
+    db.products.unshift(product);
+    save();
+    return product;
+  },
+
+  async updateProduct(id: string, body: Partial<Pick<Product, 'title' | 'description' | 'price' | 'priceAfterDiscount' | 'quantity' | 'category' | 'subcategory' | 'brand' | 'imageCover' | 'colors'>>) {
+    await wait();
+    requireAdmin();
+    const db = getDB();
+    const product = db.products.find((p) => p._id === id);
+    if (!product) throw new ApiError(404, 'Product not found.');
+    Object.assign(product, body);
+    if (body.title) product.slug = slugify(body.title);
+    if (product.priceAfterDiscount && product.priceAfterDiscount >= product.price) product.priceAfterDiscount = undefined;
+    save();
+    return product;
+  },
+
+  async deleteProduct(id: string) {
+    await wait();
+    requireAdmin();
+    const db = getDB();
+    db.products = db.products.filter((p) => p._id !== id);
+    db.reviews = db.reviews.filter((r) => r.product !== id);
+    for (const cart of db.carts) cart.cartItems = cart.cartItems.filter((i) => i.product !== id);
+    for (const key of Object.keys(db.wishlists)) db.wishlists[key] = db.wishlists[key].filter((p) => p !== id);
+    save();
+    return { deleted: true };
+  },
+
+  /* categories */
+  async createCategory(body: { name: string; image?: string; order?: number }) {
+    await wait();
+    requireAdmin();
+    const db = getDB();
+    if (!body.name.trim()) throw new ApiError(422, 'Give the category a name.');
+    if (db.categories.some((c) => c.name.toLowerCase() === body.name.trim().toLowerCase()))
+      throw new ApiError(409, 'That category already exists.');
+    const category: Category = {
+      _id: uid('cat'),
+      name: body.name.trim(),
+      slug: slugify(body.name),
+      image: body.image || '/img/categories/tech.webp',
+      order: body.order ?? db.categories.length + 1,
+    };
+    db.categories.push(category);
+    save();
+    return category;
+  },
+
+  async updateCategory(id: string, body: { name?: string; image?: string; order?: number }) {
+    await wait();
+    requireAdmin();
+    const db = getDB();
+    const category = db.categories.find((c) => c._id === id);
+    if (!category) throw new ApiError(404, 'Category not found.');
+    if (body.name) {
+      category.name = body.name.trim();
+      category.slug = slugify(body.name);
+    }
+    if (body.image) category.image = body.image;
+    if (body.order != null) category.order = body.order;
+    save();
+    return category;
+  },
+
+  async deleteCategory(id: string) {
+    await wait();
+    requireAdmin();
+    const db = getDB();
+    if (db.products.some((p) => p.category === id))
+      throw new ApiError(409, 'Move the products out of this category first.');
+    db.categories = db.categories.filter((c) => c._id !== id);
+    db.subcategories = db.subcategories.filter((s) => s.category !== id);
+    save();
+    return { deleted: true };
+  },
+
+  async createSubcategory(body: { name: string; category: string }) {
+    await wait();
+    requireAdmin();
+    const db = getDB();
+    if (!body.name.trim()) throw new ApiError(422, 'Give the subcategory a name.');
+    if (!body.category) throw new ApiError(422, 'Pick the parent category.');
+    const sub: Subcategory = { _id: uid('sub'), name: body.name.trim(), slug: slugify(body.name), category: body.category };
+    db.subcategories.push(sub);
+    save();
+    return sub;
+  },
+
+  async deleteSubcategory(id: string) {
+    await wait();
+    requireAdmin();
+    const db = getDB();
+    if (db.products.some((p) => p.subcategory === id))
+      throw new ApiError(409, 'Move the products out of this subcategory first.');
+    db.subcategories = db.subcategories.filter((s) => s._id !== id);
+    save();
+    return { deleted: true };
+  },
+
+  /* brands */
+  async createBrand(body: { name: string }) {
+    await wait();
+    requireAdmin();
+    const db = getDB();
+    if (!body.name.trim()) throw new ApiError(422, 'Give the brand a name.');
+    if (db.brands.some((b) => b.name.toLowerCase() === body.name.trim().toLowerCase()))
+      throw new ApiError(409, 'That brand already exists.');
+    const brand: Brand = { _id: uid('br'), name: body.name.trim(), slug: slugify(body.name) };
+    db.brands.push(brand);
+    save();
+    return brand;
+  },
+
+  async updateBrand(id: string, body: { name: string }) {
+    await wait();
+    requireAdmin();
+    const db = getDB();
+    const brand = db.brands.find((b) => b._id === id);
+    if (!brand) throw new ApiError(404, 'Brand not found.');
+    brand.name = body.name.trim();
+    brand.slug = slugify(body.name);
+    save();
+    return brand;
+  },
+
+  async deleteBrand(id: string) {
+    await wait();
+    requireAdmin();
+    const db = getDB();
+    if (db.products.some((p) => p.brand === id))
+      throw new ApiError(409, 'Move the products to another brand first.');
+    db.brands = db.brands.filter((b) => b._id !== id);
+    save();
+    return { deleted: true };
+  },
+
+  /* coupons */
+  async createCoupon(body: { name: string; discount: number; expire: string }) {
+    await wait();
+    requireAdmin();
+    const db = getDB();
+    const code = body.name.trim().toUpperCase();
+    if (!code) throw new ApiError(422, 'Give the coupon a code.');
+    if (db.coupons.some((c) => c.name === code)) throw new ApiError(409, 'That coupon code already exists.');
+    if (!(body.discount > 0 && body.discount <= 90)) throw new ApiError(422, 'Discount must be between 1 and 90 percent.');
+    const coupon: Coupon = { _id: uid('cpn'), name: code, discount: body.discount, expire: body.expire };
+    db.coupons.push(coupon);
+    save();
+    return coupon;
+  },
+
+  async deleteCoupon(id: string) {
+    await wait();
+    requireAdmin();
+    const db = getDB();
+    db.coupons = db.coupons.filter((c) => c._id !== id);
+    for (const cart of db.carts) {
+      if (cart.coupon && !db.coupons.some((c) => c.name === cart.coupon!.name)) cart.coupon = null;
+    }
+    save();
+    return { deleted: true };
+  },
+
+  /* users */
+  async users() {
+    await wait(120);
+    requireAdmin();
+    const db = getDB();
+    return db.users.map((u) => ({
+      ...publicUser(u),
+      orders: db.orders.filter((o) => o.user === u._id).length,
+    }));
+  },
+
+  async createUser(body: { name: string; email: string; phone: string; password: string; role: Role }) {
+    await wait();
+    requireAdmin();
+    const db = getDB();
+    if (!body.name.trim()) throw new ApiError(422, 'A user needs a name.');
+    if (!/^\S+@\S+\.\S+$/.test(body.email)) throw new ApiError(422, 'Enter a valid email address.');
+    if (db.users.some((u) => u.email.toLowerCase() === body.email.toLowerCase()))
+      throw new ApiError(409, 'That email is already registered.');
+    if (body.password.length < 8) throw new ApiError(422, 'Use at least 8 characters for the password.');
+    const user: User & { password: string } = {
+      _id: uid('usr'),
+      name: body.name.trim(),
+      email: body.email.trim().toLowerCase(),
+      phone: body.phone.trim(),
+      role: body.role,
+      active: true,
+      createdAt: now(),
+      password: body.password,
+    };
+    db.users.push(user);
+    save();
+    return publicUser(user);
+  },
+
+  async updateUser(id: string, body: { role?: Role; active?: boolean }) {
+    await wait();
+    requireAdmin();
+    const db = getDB();
+    const user = db.users.find((u) => u._id === id);
+    if (!user) throw new ApiError(404, 'User not found.');
+    if (user._id === db.session?.userId && body.role && body.role !== user.role)
+      throw new ApiError(409, 'You cannot change your own role.');
+    Object.assign(user, body);
+    save();
+    return publicUser(user);
+  },
+
+  async deleteUser(id: string) {
+    await wait();
+    requireAdmin();
+    const db = getDB();
+    if (db.session?.userId === id) throw new ApiError(409, 'You cannot delete the account you are signed in with.');
+    db.users = db.users.filter((u) => u._id !== id);
+    save();
+    return { deleted: true };
+  },
+
+  /* site */
+  async updateHero(body: Partial<SiteHero['hero']> & { wordmark?: string; tagline?: string }) {
+    await wait();
+    requireAdmin();
+    const db = getDB();
+    const { wordmark, tagline, ...hero } = body;
+    db.site.hero = { ...db.site.hero, ...hero };
+    if (wordmark) db.site.logo.wordmark = wordmark;
+    if (tagline) db.site.logo.tagline = tagline;
+    save();
+    return db.site;
   },
 };
 

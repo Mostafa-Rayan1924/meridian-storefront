@@ -114,6 +114,14 @@ export function Header() {
         </form>
 
         <div className="ml-auto flex items-center gap-0.5 md:ml-0">
+          {user && user.role !== 'user' && (
+            <Link
+              to="/admin"
+              className="mr-1 hidden rounded-full border border-line px-3 py-1.5 text-[11.5px] font-medium text-ink transition hover:border-ink/30 sm:inline-block"
+            >
+              Admin
+            </Link>
+          )}
           <button
             type="button"
             onClick={() => setSearchOpen((v) => !v)}
@@ -150,6 +158,11 @@ export function Header() {
                   <p className="truncate text-[11px] text-ink-mute">{user.email}</p>
                 </div>
                 <div className="my-1 h-px bg-line" />
+                {user.role !== 'user' && (
+                  <Link to="/admin" className="block rounded-lg bg-accent-soft px-3 py-2 text-[13px] font-medium text-accent-dark transition hover:bg-accent/15">
+                    Admin dashboard
+                  </Link>
+                )}
                 {[
                   { label: 'Account overview', to: '/account' },
                   { label: 'My orders', to: '/account/orders' },

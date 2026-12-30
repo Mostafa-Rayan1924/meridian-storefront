@@ -26,12 +26,31 @@ import { Login } from './pages/Login';
 import { Signup } from './pages/Signup';
 import { ForgotPassword } from './pages/ForgotPassword';
 import { NotFound } from './pages/NotFound';
+import { AdminLayout } from './pages/admin/AdminLayout';
+import { AdminOverview } from './pages/admin/AdminOverview';
+import { AdminOrders } from './pages/admin/AdminOrders';
+import { AdminOrderDetail } from './pages/admin/AdminOrderDetail';
+import { AdminProducts } from './pages/admin/AdminProducts';
+import { AdminCategories } from './pages/admin/AdminCategories';
+import { AdminBrands } from './pages/admin/AdminBrands';
+import { AdminCoupons } from './pages/admin/AdminCoupons';
+import { AdminUsers } from './pages/admin/AdminUsers';
+import { AdminSite } from './pages/admin/AdminSite';
 
 function RequireAuth({ children }: { children: ReactElement }) {
   const { user, ready } = useAuth();
   const location = useLocation();
   if (!ready) return <div className="wrap py-24" />;
   if (!user) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
+  return children;
+}
+
+function RequireAdmin({ children }: { children: ReactElement }) {
+  const { user, ready } = useAuth();
+  const location = useLocation();
+  if (!ready) return <div className="wrap py-24" />;
+  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
+  if (user.role === 'user') return <Navigate to="/account" replace />;
   return children;
 }
 
@@ -81,6 +100,24 @@ export default function App() {
                     <Route path="orders" element={<AccountOrders />} />
                     <Route path="addresses" element={<AccountAddresses />} />
                     <Route path="profile" element={<AccountProfile />} />
+                  </Route>
+                  <Route
+                    path="admin"
+                    element={
+                      <RequireAdmin>
+                        <AdminLayout />
+                      </RequireAdmin>
+                    }
+                  >
+                    <Route index element={<AdminOverview />} />
+                    <Route path="orders" element={<AdminOrders />} />
+                    <Route path="orders/:id" element={<AdminOrderDetail />} />
+                    <Route path="products" element={<AdminProducts />} />
+                    <Route path="categories" element={<AdminCategories />} />
+                    <Route path="brands" element={<AdminBrands />} />
+                    <Route path="coupons" element={<AdminCoupons />} />
+                    <Route path="users" element={<AdminUsers />} />
+                    <Route path="site" element={<AdminSite />} />
                   </Route>
                   <Route path="login" element={<Login />} />
                   <Route path="signup" element={<Signup />} />

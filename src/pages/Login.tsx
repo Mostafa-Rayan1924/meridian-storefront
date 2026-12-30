@@ -20,7 +20,8 @@ export function Login() {
     try {
       const user = await login(email, password);
       push(`Welcome back, ${user.name.split(' ')[0]}`);
-      navigate(location.state?.from ?? '/account', { replace: true });
+      const fallback = user.role === 'user' ? '/account' : '/admin';
+      navigate(location.state?.from ?? fallback, { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not sign in');
     } finally {
