@@ -92,7 +92,7 @@ export function CartPage() {
         <ul className="divide-y divide-line border-y border-line">
           {lines.map(({ item, product }) => (
             <li key={item._id} className="flex gap-4 py-5">
-              <Link to={`/products/${product?.slug ?? item.product}`} className="h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-[#F1ECE3]">
+              <Link to={`/products/${product?.slug ?? item.product}`} className="h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-photo">
                 <img src={product?.imageCover ?? ''} alt={product?.title ?? ''} className="shot h-full w-full object-contain p-2" />
               </Link>
               <div className="min-w-0 flex-1">

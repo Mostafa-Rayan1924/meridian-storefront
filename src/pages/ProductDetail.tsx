@@ -114,7 +114,7 @@ export function ProductDetail() {
 
       <div className="mt-6 grid gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
         <div className="lg:sticky lg:top-28 lg:self-start">
-          <div className="relative aspect-square overflow-hidden rounded-card bg-[#F1ECE3]">
+          <div className="relative aspect-square overflow-hidden rounded-card bg-photo">
             <img src={images[active]} alt={product.title} className="shot h-full w-full object-contain p-10" />
             {onSale && <div className="absolute left-4 top-4"><Badge>Save {money(product.price - price)}</Badge></div>}
           </div>
@@ -125,7 +125,7 @@ export function ProductDetail() {
                   key={src}
                   type="button"
                   onClick={() => setActive(i)}
-                  className={`h-20 w-20 overflow-hidden rounded-xl border bg-[#F1ECE3] transition ${
+                  className={`h-20 w-20 overflow-hidden rounded-xl border bg-photo transition ${
                     active === i ? 'border-ink' : 'border-line hover:border-ink/30'
                   }`}
                   aria-label={`View image ${i + 1}`}

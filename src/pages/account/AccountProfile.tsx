@@ -119,7 +119,7 @@ export function AccountProfile() {
         footer={
           <>
             <button type="button" onClick={() => setConfirmOpen(false)} className="btn-ghost px-4 py-2 text-[13px]">Keep it</button>
-            <button type="button" onClick={() => void doDeactivate()} disabled={busy === 'deactivate'} className="btn bg-sale px-5 py-2 text-[13px] text-white hover:bg-sale/90">
+            <button type="button" onClick={() => void doDeactivate()} disabled={busy === 'deactivate'} className="btn bg-sale px-5 py-2 text-[13px] text-solid-ink hover:bg-sale/90">
               {busy === 'deactivate' ? 'Deactivating…' : 'Deactivate'}
             </button>
           </>

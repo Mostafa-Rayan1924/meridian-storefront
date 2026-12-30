@@ -78,7 +78,7 @@ export function AdminOrderDetail() {
           <Panel title="Items" flush>
             {order.cartItems.map((item) => (
               <div key={`${item.product}-${item.color ?? ''}`} className="flex items-center gap-3 border-b border-line px-4 py-3 last:border-0">
-                <span className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-[#F1ECE3]">
+                <span className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-photo">
                   <img src={item.imageCover} alt="" className="shot h-full w-full object-contain p-1" />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -94,7 +94,7 @@ export function AdminOrderDetail() {
             <ol className="space-y-4">
               {steps.map((s, i) => (
                 <li key={s.label} className="flex gap-3">
-                  <span className={`mt-0.5 flex h-5 w-5 items-center justify-center rounded-full text-[10px] ${s.done ? 'bg-accent text-white' : 'border border-line text-ink-mute'}`}>
+                  <span className={`mt-0.5 flex h-5 w-5 items-center justify-center rounded-full text-[10px] ${s.done ? 'bg-accent text-solid-ink' : 'border border-line text-ink-mute'}`}>
                     {s.done ? <IconCheck width={11} height={11} /> : i + 1}
                   </span>
                   <div>

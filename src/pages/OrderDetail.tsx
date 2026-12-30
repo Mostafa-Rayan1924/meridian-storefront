@@ -82,7 +82,7 @@ export function OrderDetail() {
               {steps.map((s, i) => (
                 <li key={s.label} className="flex gap-3">
                   <div className="flex flex-col items-center">
-                    <span className={`flex h-6 w-6 items-center justify-center rounded-full text-[11px] ${s.done ? 'bg-accent text-white' : 'border border-line bg-surface text-ink-mute'}`}>
+                    <span className={`flex h-6 w-6 items-center justify-center rounded-full text-[11px] ${s.done ? 'bg-accent text-solid-ink' : 'border border-line bg-surface text-ink-mute'}`}>
                       {s.done ? <IconCheck width={13} height={13} /> : i + 1}
                     </span>
                     {i < steps.length - 1 && <span className={`mt-1 h-8 w-px ${steps[i + 1].done ? 'bg-accent/40' : 'bg-line'}`} />}
@@ -101,7 +101,7 @@ export function OrderDetail() {
             <ul className="divide-y divide-line">
               {order.cartItems.map((item) => (
                 <li key={`${item.product}-${item.color ?? ''}`} className="flex items-center gap-4 px-5 py-4">
-                  <span className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-[#F1ECE3]">
+                  <span className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-photo">
                     <img src={item.imageCover} alt={item.title} className="shot h-full w-full object-contain p-1.5" />
                   </span>
                   <div className="min-w-0 flex-1">

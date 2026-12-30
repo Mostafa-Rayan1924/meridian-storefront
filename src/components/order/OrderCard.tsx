@@ -21,7 +21,7 @@ export function OrderCard({ order }: { order: Order }) {
     >
       <div className="flex -space-x-3">
         {order.cartItems.slice(0, 3).map((item) => (
-          <span key={item.product} className="h-14 w-14 overflow-hidden rounded-xl border border-line bg-[#F1ECE3]">
+          <span key={item.product} className="h-14 w-14 overflow-hidden rounded-xl border border-line bg-photo">
             <img src={item.imageCover} alt={item.title} className="shot h-full w-full object-contain p-1.5" />
           </span>
         ))}

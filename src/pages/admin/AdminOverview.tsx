@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { admin, type AdminOrderRow } from '@/lib/api';
-import { PageHead, Panel, Stat, Row, SmallBtn, EmptyRow } from '@/components/admin/kit';
+import { PageHead, Panel, Stat, Row, EmptyRow } from '@/components/admin/kit';
 import { StatusPill } from '@/components/ui/Badge';
 import { money, shortDate } from '@/lib/format';
 
@@ -52,9 +52,8 @@ export function AdminOverview() {
         )}
       </Panel>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Panel title="Catalogue">
-          <dl className="space-y-2 text-[12.5px]">
+      <Panel title="Catalogue">
+        <dl className="grid gap-x-10 gap-y-2 text-[12.5px] sm:grid-cols-2">
             {([
               ['Products', stats?.products],
               ['Categories', stats?.categories],
@@ -69,17 +68,8 @@ export function AdminOverview() {
                 <dd className="font-medium text-ink">{value ?? '—'}</dd>
               </div>
             ))}
-          </dl>
-        </Panel>
-        <Panel title="Quick actions">
-          <div className="flex flex-wrap gap-2">
-            <Link to="/admin/products"><SmallBtn>Add or edit products</SmallBtn></Link>
-            <Link to="/admin/orders"><SmallBtn>Update an order</SmallBtn></Link>
-            <Link to="/admin/coupons"><SmallBtn>Create a coupon</SmallBtn></Link>
-            <Link to="/admin/site"><SmallBtn>Edit the hero</SmallBtn></Link>
-          </div>
-        </Panel>
-      </div>
+        </dl>
+      </Panel>
     </div>
   );
 }

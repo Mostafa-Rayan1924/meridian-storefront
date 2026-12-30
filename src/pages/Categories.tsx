@@ -27,7 +27,7 @@ export function Categories() {
         {!list && [0, 1, 2].map((i) => <Skeleton key={i} className="h-40 w-full rounded-card" />)}
         {list?.map((c) => (
           <div key={c._id} className="group grid items-center gap-5 rounded-card border border-line bg-surface p-4 transition hover:border-ink/20 sm:grid-cols-[180px_1fr_auto] sm:p-5">
-            <Link to={`/categories/${c.slug}`} className="h-36 overflow-hidden rounded-xl bg-[#F1ECE3] sm:h-32">
+            <Link to={`/categories/${c.slug}`} className="h-36 overflow-hidden rounded-xl bg-photo sm:h-32">
               <img src={c.image} alt={c.name} className="shot h-full w-full object-contain p-4 transition-transform duration-500 group-hover:scale-105" />
             </Link>
             <div className="min-w-0">

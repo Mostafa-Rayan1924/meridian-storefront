@@ -26,7 +26,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             key={t.id}
             role="status"
             className={`pointer-events-auto fade-up flex items-center gap-2.5 rounded-full px-4 py-2.5 text-sm shadow-lift ${
-              t.tone === 'error' ? 'bg-sale text-white' : t.tone === 'info' ? 'bg-ink text-paper' : 'bg-accent text-white'
+              t.tone === 'error' ? 'bg-sale text-solid-ink' : t.tone === 'info' ? 'bg-ink text-paper' : 'bg-accent text-solid-ink'
             }`}
           >
             <span aria-hidden>{t.tone === 'error' ? '!' : t.tone === 'info' ? 'i' : '✓'}</span>

@@ -5,10 +5,11 @@ import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
 import { useLookups } from '@/context/LookupContext';
 import { IconBag, IconClose, IconHeart, IconMenu, IconSearch, IconUser, IconChevronDown } from '@/components/ui/Icons';
+import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { initials } from '@/lib/format';
 
 const nav = [
-  { label: 'Shop all', to: '/products' },
+  { label: 'All products', to: '/products' },
   { label: 'Categories', to: '/categories' },
   { label: 'Brands', to: '/brands' },
   { label: 'Offers', to: '/products?offer=1' },
@@ -63,10 +64,10 @@ export function Header() {
 
   return (
     <header className={`sticky top-0 z-40 transition-colors ${scrolled ? 'border-b border-line bg-paper/90 backdrop-blur-md' : 'bg-paper'}`}>
-      <div className="bg-ink text-paper">
+      <div className="bg-inverse text-inverse-ink">
         <div className="wrap flex h-9 items-center justify-between text-[11px] tracking-wide">
-          <p className="text-paper/80">Free delivery over $75 · 30-day returns</p>
-          <p className="hidden text-paper/60 sm:block">Demo storefront — mock data, no real payments</p>
+          <p className="text-inverse-ink/80">Free delivery over $75 · 30-day returns</p>
+          <p className="hidden text-inverse-ink/60 sm:block">Demo storefront, mock data, no real payments</p>
         </div>
       </div>
 
@@ -185,10 +186,12 @@ export function Header() {
             )}
           </div>
 
+          <ThemeToggle />
+
           <Link to="/wishlist" className="relative rounded-full p-2 text-ink transition hover:bg-ink/5" aria-label={`Saved items (${saved.length})`}>
             <IconHeart />
             {saved.length > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-semibold text-white">
+              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-semibold text-solid-ink">
                 {saved.length}
               </span>
             )}

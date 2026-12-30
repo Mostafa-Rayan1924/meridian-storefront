@@ -128,7 +128,7 @@ export function FilterPanel({ facets, query, onChange, onReset, onClose }: Props
                     const next = on ? (query.brand ?? []).filter((x) => x !== b.value) : [...(query.brand ?? []), b.value];
                     onChange({ brand: next.length ? next : undefined });
                   }}
-                  className="h-3.5 w-3.5 rounded border-line text-ink accent-[#171A1F]"
+                  className="h-3.5 w-3.5 rounded border-line text-ink accent-accent"
                 />
                 <span className="flex-1">{b.label}</span>
                 <span className="text-[11px] text-ink-mute">{b.count}</span>

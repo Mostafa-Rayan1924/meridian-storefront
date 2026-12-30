@@ -1,16 +1,23 @@
 /** @type {import('tailwindcss').Config} */
+const v = (name) => `rgb(var(--${name}) / <alpha-value>)`;
+
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
       colors: {
-        paper: '#F7F3EC',
-        surface: '#FFFFFF',
-        ink: { DEFAULT: '#171A1F', soft: '#4B5057', mute: '#7C817F' },
-        line: '#E6DFD3',
-        accent: { DEFAULT: '#1F6B54', dark: '#17513F', soft: '#E8F1EC' },
-        sale: '#B4451F',
-        star: '#D9A227',
+        paper: v('paper'),
+        surface: v('surface'),
+        'surface-2': v('surface-2'),
+        ink: { DEFAULT: v('ink'), soft: v('ink-soft'), mute: v('ink-mute') },
+        line: v('line'),
+        accent: { DEFAULT: v('accent'), dark: v('accent-dark'), soft: v('accent-soft') },
+        sale: { DEFAULT: v('sale'), soft: v('sale-soft') },
+        info: { DEFAULT: v('info'), soft: v('info-soft') },
+        star: v('star'),
+        photo: { DEFAULT: v('photo'), deep: v('photo-deep') },
+        inverse: { DEFAULT: v('inverse'), ink: v('inverse-ink') },
+        'solid-ink': v('solid-ink'),
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
@@ -18,8 +25,8 @@ export default {
       },
       borderRadius: { card: '16px', field: '10px' },
       boxShadow: {
-        card: '0 1px 2px rgba(23,26,31,.05)',
-        lift: '0 18px 40px -22px rgba(23,26,31,.35)',
+        card: '0 1px 2px rgba(0,0,0,.05)',
+        lift: '0 18px 40px -22px rgba(0,0,0,.45)',
       },
       maxWidth: { page: '1240px' },
     },

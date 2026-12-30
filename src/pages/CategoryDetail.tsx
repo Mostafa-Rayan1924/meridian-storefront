@@ -52,7 +52,7 @@ export function CategoryDetail() {
       <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Categories', to: '/categories' }, { label: category?.name ?? '…' }]} />
 
       <div className="mt-6 grid items-center gap-6 rounded-card border border-line bg-surface p-5 sm:grid-cols-[220px_1fr] sm:p-7">
-        <div className="h-40 overflow-hidden rounded-xl bg-[#F1ECE3]">
+        <div className="h-40 overflow-hidden rounded-xl bg-photo">
           {category && <img src={category.image} alt={category.name} className="shot h-full w-full object-contain p-5" />}
         </div>
         <div>

@@ -44,7 +44,7 @@ export function Wishlist() {
           <div className="grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4">
             {items.map((p) => (
               <div key={p._id} className="group">
-                <div className="relative aspect-[4/5] overflow-hidden rounded-card bg-[#F1ECE3]">
+                <div className="relative aspect-[4/5] overflow-hidden rounded-card bg-photo">
                   <Link to={`/products/${p.slug}`}>
                     <img src={p.imageCover} alt={p.title} className="shot h-full w-full object-contain p-6 transition-transform duration-500 group-hover:scale-[1.04]" />
                   </Link>

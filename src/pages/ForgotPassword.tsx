@@ -69,7 +69,7 @@ export function ForgotPassword() {
             <li key={label} className="flex flex-1 items-center gap-2">
               <span
                 className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-medium ${
-                  i < step ? 'bg-accent text-white' : i === step ? 'bg-ink text-paper' : 'border border-line text-ink-mute'
+                  i < step ? 'bg-accent text-solid-ink' : i === step ? 'bg-ink text-paper' : 'border border-line text-ink-mute'
                 }`}
               >
                 {i < step ? <IconCheck width={12} height={12} /> : i + 1}

@@ -31,7 +31,7 @@ export function ProductCard({ product, compact = false }: { product: Product; co
     <article className="group relative">
       <div className="relative">
         <Link to={`/products/${product.slug}`} className="block focus-visible:outline-none">
-          <div className="relative aspect-[4/5] overflow-hidden rounded-card bg-[#F1ECE3]">
+          <div className="relative aspect-[4/5] overflow-hidden rounded-card bg-photo">
             <img
               src={product.imageCover}
               alt={product.title}

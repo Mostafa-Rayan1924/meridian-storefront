@@ -1,3 +1,49 @@
+:root {
+  --paper: 247 243 236;
+  --surface: 255 255 255;
+  --surface-2: 251 249 245;
+  --ink: 23 26 31;
+  --ink-soft: 75 80 87;
+  --ink-mute: 104 109 107;
+  --line: 230 223 211;
+  --accent: 31 107 84;
+  --accent-dark: 23 81 63;
+  --accent-soft: 232 241 236;
+  --sale: 180 69 31;
+  --sale-soft: 251 234 223;
+  --info: 42 74 127;
+  --info-soft: 233 238 247;
+  --star: 217 162 39;
+  --photo: 241 236 227;
+  --photo-deep: 239 231 218;
+  --inverse: 23 26 31;
+  --inverse-ink: 247 243 236;
+  --solid-ink: 255 255 255;
+}
+
+[data-theme='dark'] {
+  --paper: 17 18 20;
+  --surface: 24 26 28;
+  --surface-2: 32 34 37;
+  --ink: 240 237 231;
+  --ink-soft: 178 183 184;
+  --ink-mute: 145 151 152;
+  --line: 46 49 52;
+  --accent: 111 211 168;
+  --accent-dark: 158 235 199;
+  --accent-soft: 23 44 35;
+  --sale: 240 133 95;
+  --sale-soft: 58 30 22;
+  --info: 150 186 240;
+  --info-soft: 28 38 54;
+  --star: 231 184 75;
+  --photo: 231 226 216;
+  --photo-deep: 214 207 194;
+  --inverse: 9 10 11;
+  --inverse-ink: 237 234 228;
+  --solid-ink: 11 20 16;
+}
+
 @font-face {
   font-family: 'Inter';
   src: url('/fonts/inter-var.woff2') format('woff2-variations');
@@ -28,13 +74,17 @@
   html {
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
+    color-scheme: light;
+  }
+  html[data-theme='dark'] {
+    color-scheme: dark;
   }
   body {
     @apply bg-paper text-ink font-sans antialiased;
     font-feature-settings: 'cv11', 'ss01';
   }
   ::selection {
-    @apply bg-accent text-white;
+    @apply bg-accent text-solid-ink;
   }
   :focus-visible {
     @apply outline-none ring-2 ring-accent/60 ring-offset-2 ring-offset-paper;
@@ -56,10 +106,10 @@
     @apply btn bg-ink text-paper hover:bg-ink/90 active:scale-[.985];
   }
   .btn-accent {
-    @apply btn bg-accent text-white hover:bg-accent-dark active:scale-[.985];
+    @apply btn bg-accent text-solid-ink hover:bg-accent/90 active:scale-[.985];
   }
   .btn-ghost {
-    @apply btn border border-line bg-surface text-ink hover:border-ink/30 hover:bg-white;
+    @apply btn border border-line bg-surface text-ink hover:border-ink/25 hover:bg-surface-2;
   }
   .btn-quiet {
     @apply btn px-3 py-2 text-ink-soft hover:text-ink hover:bg-ink/5;

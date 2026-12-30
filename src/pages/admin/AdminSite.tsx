@@ -48,7 +48,7 @@ export function AdminSite() {
         </Panel>
 
         <Panel title="Preview">
-          <div className="overflow-hidden rounded-xl bg-[#EFE7DA]">
+          <div className="overflow-hidden rounded-xl bg-photo-deep">
             <img src={site.hero.image} alt="" className="shot h-36 w-full object-contain p-4" />
           </div>
           <p className="mt-3 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-ink-mute">{site.hero.eyebrow}</p>

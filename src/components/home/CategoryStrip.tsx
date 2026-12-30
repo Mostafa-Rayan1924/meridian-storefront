@@ -4,12 +4,9 @@ import type { Category } from '@/types';
 export function CategoryStrip({ categories }: { categories: (Category & { count?: number })[] }) {
   return (
     <section className="wrap mt-16 sm:mt-20">
-      <div className="mb-6 flex items-end justify-between gap-6">
-        <div>
-          <p className="eyebrow mb-2">Browse</p>
-          <h2 className="text-[26px] sm:text-[30px]">Five departments, nothing filler</h2>
-        </div>
-        <Link to="/categories" className="hidden shrink-0 text-[13px] font-medium text-ink-soft transition hover:text-ink sm:block">
+      <div className="mb-5 flex items-end justify-between gap-6">
+        <h2 className="text-[24px] sm:text-[28px]">Shop by category</h2>
+        <Link to="/categories" className="shrink-0 text-[13px] font-medium text-ink-soft transition hover:text-ink">
           All categories
         </Link>
       </div>
@@ -18,9 +15,9 @@ export function CategoryStrip({ categories }: { categories: (Category & { count?
           <Link
             key={c._id}
             to={`/categories/${c.slug}`}
-            className="group relative w-[168px] shrink-0 snap-start overflow-hidden rounded-card border border-line bg-surface sm:w-auto"
+            className="group w-[168px] shrink-0 snap-start overflow-hidden rounded-card border border-line bg-surface transition hover:border-ink/20 sm:w-auto"
           >
-            <div className="aspect-[4/3] overflow-hidden bg-[#F1ECE3]">
+            <div className="aspect-[4/3] overflow-hidden bg-photo">
               <img
                 src={c.image}
                 alt={c.name}

@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { brands as brandsApi, categories as categoriesApi, products as productsApi, site as siteApi } from '@/lib/api';
 import type { Brand, Category, Product, SiteHero } from '@/types';
 import { Hero } from '@/components/home/Hero';
@@ -51,46 +50,20 @@ export function Home() {
       <Hero site={site} />
       <CategoryStrip categories={cats} />
 
-      <section className="wrap mt-20">
-        <SectionHead eyebrow="Most wanted" title="What people keep reordering" action={{ label: 'Shop all products', to: '/products' }} />
+      <section className="wrap mt-16">
+        <SectionHead title="Popular right now" action={{ label: 'All products', to: '/products' }} />
         <ProductGrid items={popular} compact />
       </section>
 
       <OffersBand offers={offers} />
 
-      <section className="wrap mt-20">
-        <SectionHead eyebrow="Just landed" title="New in this month" action={{ label: 'See what is new', to: '/products?sort=newest' }} />
+      <section className="wrap mt-16">
+        <SectionHead title="New this month" action={{ label: 'See what is new', to: '/products?sort=newest' }} />
         <ProductGrid items={fresh} compact />
       </section>
 
       <ValueProps />
       <BrandRow brands={brandList} />
-
-      <section className="wrap mt-20">
-        <div className="grid items-center gap-8 rounded-card border border-line bg-surface px-7 py-10 sm:px-12 lg:grid-cols-[1.2fr_0.8fr]">
-          <div>
-            <p className="eyebrow mb-3">About the catalogue</p>
-            <h2 className="max-w-lg text-[30px] leading-tight sm:text-[38px]">We would rather stock fifteen things that last than fifteen hundred that do not.</h2>
-            <p className="mt-4 max-w-md text-[14px] leading-relaxed text-ink-soft">
-              Every item here is chosen for a job it does well. The specs are on the page, the reviews are unfiltered, and the price you see is the price at the till.
-            </p>
-            <Link to="/products" className="btn-accent mt-7">Browse everything</Link>
-          </div>
-          <dl className="grid grid-cols-2 gap-6 border-line lg:border-l lg:pl-10">
-            {[
-              ['15', 'products'],
-              ['5', 'categories'],
-              ['10', 'brands'],
-              ['900+', 'reviews'],
-            ].map(([n, label]) => (
-              <div key={label}>
-                <dt className="font-display text-[34px] leading-none text-ink">{n}</dt>
-                <dd className="mt-1 text-[12px] uppercase tracking-[0.14em] text-ink-mute">{label}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
     </>
   );
 }

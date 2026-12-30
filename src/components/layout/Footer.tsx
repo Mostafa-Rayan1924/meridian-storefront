@@ -10,15 +10,15 @@ export function Footer() {
   const [email, setEmail] = useState('');
 
   return (
-    <footer className="mt-24 border-t border-line bg-[#F2EDE4]">
-      <div className="wrap grid gap-12 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+    <footer className="mt-20 border-t border-line bg-surface-2">
+      <div className="wrap grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
           <Link to="/" className="flex items-baseline gap-1.5">
             <span className="font-display text-[28px] leading-none text-ink">Meridian</span>
             <span className="mb-1 h-1.5 w-1.5 rounded-full bg-accent" aria-hidden />
           </Link>
           <p className="mt-3 max-w-xs text-[13px] leading-relaxed text-ink-soft">
-            A small catalogue of everyday things, chosen for how they hold up rather than how they photograph.
+            A small catalogue of everyday things, chosen for how they hold up.
           </p>
           <form
             className="mt-6 flex max-w-sm items-center gap-2 rounded-full border border-line bg-surface p-1 pl-4"
@@ -77,7 +77,7 @@ export function Footer() {
 
       <div className="border-t border-line">
         <div className="wrap flex flex-col gap-2 py-5 text-[11px] text-ink-mute sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 Meridian. A demo storefront — every product, price and review is mock data.</p>
+          <p>© 2026 Meridian. Demo storefront, all data is mock.</p>
           <p>Built against the E-Shop API collection</p>
         </div>
       </div>

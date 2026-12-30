@@ -94,7 +94,7 @@ export function AdminCategories() {
         {cats.map((c) => (
           <Row key={c._id} cols="sm:grid-cols-[1fr_90px_80px_130px]">
             <div className="flex min-w-0 items-center gap-3">
-              <span className="h-9 w-9 shrink-0 overflow-hidden rounded-lg bg-[#F1ECE3]">
+              <span className="h-9 w-9 shrink-0 overflow-hidden rounded-lg bg-photo">
                 <img src={c.image} alt="" className="shot h-full w-full object-contain p-1" />
               </span>
               <span className="min-w-0">
